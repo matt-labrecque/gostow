@@ -1,0 +1,17 @@
+backup = true
+
+[systems.macos]
+profiles = ["personal"]
+
+[systems.linux]
+profiles = ["school"]
+
+[profile.personal]
+packages = ["zsh"]
+
+[profile.school]
+packages = ["rstudio"]
+
+[packages.zsh]
+source = ".zshrc"
+target = "~/.zshrc"
