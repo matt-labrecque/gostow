@@ -6,12 +6,16 @@ profiles = ["personal"]
 [systems.linux]
 profiles = ["school"]
 
-[profile.personal]
+[profiles.personal]
 packages = ["zsh"]
 
-[profile.school]
+[profiles.school]
 packages = ["rstudio"]
 
 [packages.zsh]
 source = ".zshrc"
 target = "~/.zshrc"
+
+[packages.rstudio]
+source = ".rstudio"
+target = "~/.rstudio"
