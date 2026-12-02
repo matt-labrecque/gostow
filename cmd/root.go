@@ -6,6 +6,7 @@ package cmd
 
 import (
 	"os"
+
 	"github.com/spf13/cobra"
 )
 
@@ -31,7 +32,8 @@ func Execute() {
 }
 
 func init() {
-	// rootCmd.PersistentFlags().StringVar(&cfgFile, "config", "", "config file (default is $HOME/.gostow.yaml)")
+	rootCmd.PersistentFlags().String("config", "", "Config file (default $XDG_CONFIG_HOME/gostow/config.yaml)")
+	rootCmd.PersistentFlags().String("location", "", "Override the dotfile repository location")
 	rootCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
 

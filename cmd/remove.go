@@ -1,40 +1,46 @@
 /*
 Copyright © 2026 NAME HERE <EMAIL ADDRESS>
-
 */
 package cmd
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
 
 // removeCmd represents the remove command
 var removeCmd = &cobra.Command{
-	Use:   "remove",
-	Short: "Remove a configuration from tracking",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
+	Use:   "remove <entry>",
+	Short: "Delete an entry from the dotfile repository",
+	Args:  cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		entry := args[0]
+		if !filepath.IsLocal(entry) || entry == "." || filepath.Base(entry) != entry {
+			return fmt.Errorf("invalid repository entry %q: expected a single name, not a path", entry)
+		}
 
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
-	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("remove called")
+		repo, err := repoDir(cmd)
+		if err != nil {
+			return err
+		}
+
+		p := filepath.Join(repo, entry)
+		if _, err := os.Lstat(p); err != nil {
+			return fmt.Errorf("remove %q: %w", entry, err)
+		}
+
+		if err := os.RemoveAll(p); err != nil {
+			return fmt.Errorf("remove %q: %w", entry, err)
+		}
+
+		fmt.Fprintf(cmd.OutOrStdout(), "Removed %s from dotfiles repository at %s\n", entry, repo)
+		return nil
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(removeCmd)
-
-	// Here you will define your flags and configuration settings.
-
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// removeCmd.PersistentFlags().String("foo", "", "A help for foo")
-
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// removeCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }

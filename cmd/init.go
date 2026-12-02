@@ -6,7 +6,8 @@ package cmd
 
 import (
 	"fmt"
-	"github.com/matt-labrecque/gostow/environment"
+	"os"
+	"path/filepath"
 
 	"github.com/spf13/cobra"
 )
@@ -15,27 +16,27 @@ import (
 var initCmd = &cobra.Command{
 	Use:   "init",
 	Short: "Initalize a new management repository",
-	Long: `A longer description that spans multiple lines and likely contains examples
-and usage of using your command. For example:
+	Long: `Create a new dotfile repository at the given location.
+	Use --location to override the configured repository location.`,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		dotfileDir, err := repoDir(cmd)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(dotfileDir, 0755); err != nil {
+			return fmt.Errorf("create dotfile repository: %w", err)
+		}
 
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
-	Run: func(cmd *cobra.Command, args []string) {
-		fmt.Println("init called")
+		tomlFile := filepath.Join(dotfileDir, "dotfiles.toml")
+		if err := os.WriteFile(tomlFile, nil, 0644); err != nil {
+			return fmt.Errorf("create dotfile toml file: %w", err)
+		}
+
+		fmt.Fprintf(cmd.OutOrStdout(), "Dotfile repository created at %s\n", dotfileDir)
+		return nil
 	},
 }
 
 func init() {
 	rootCmd.AddCommand(initCmd)
-
-	// Here you will define your flags and configuration settings.
-
-	// Cobra supports Persistent Flags which will work for this command
-	// and all subcommands, e.g.:
-	// initCmd.PersistentFlags().String("foo", "", "A help for foo")
-
-	// Cobra supports local flags which will only run when this command
-	// is called directly, e.g.:
-	// initCmd.Flags().BoolP("toggle", "t", false, "Help message for toggle")
 }
